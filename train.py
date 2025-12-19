@@ -12,9 +12,7 @@ from diffusers.models import IPAdapter
 from safetensors.torch import save_file
 from tqdm import tqdm
 
-# ---------------------------
 # Config
-# ---------------------------
 DEVICE = "cuda"
 DTYPE = torch.float16
 EPOCHS = 30
@@ -59,9 +57,6 @@ class TryOnDataset(Dataset):
 
         return person, cloth, mask, prompt
 
-# ---------------------------
-# Load pipeline
-# ---------------------------
 pipe = AutoPipelineForInpainting.from_pretrained(
     BASE_MODEL,
     torch_dtype=DTYPE,
@@ -75,9 +70,6 @@ pipe.text_encoder_2.requires_grad_(False)
 
 scheduler = DDPMScheduler.from_config(pipe.scheduler.config)
 
-# ---------------------------
-# IP-Adapter
-# ---------------------------
 ip_adapter = IPAdapter(
     pipe.unet,
     image_encoder_path="models/ip-adapter/image_encoder",
@@ -86,15 +78,9 @@ ip_adapter = IPAdapter(
 
 optimizer = torch.optim.AdamW(ip_adapter.parameters(), lr=LR)
 
-# ---------------------------
-# Data
-# ---------------------------
 dataset = TryOnDataset("data/train")
 loader = DataLoader(dataset, batch_size=1, shuffle=True)
 
-# ---------------------------
-# Training
-# ---------------------------
 pipe.train()
 ip_adapter.train()
 
